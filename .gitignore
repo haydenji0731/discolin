@@ -11,3 +11,4 @@ scripts/__pycache__/
 data/*.fa
 data/*.fa.gz
 *.fxi
+TODOs.md

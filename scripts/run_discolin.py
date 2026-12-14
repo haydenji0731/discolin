@@ -93,7 +93,7 @@ def main():
             out_file_path = os.path.join(wkdir, 'full.post.png')
         )
 
-        # NOTE: if not discolin is detected in the first place, no pident_mat is constructed (i.e., pairwise alignment not executed)
+        # NOTE: if no discolin is detected, then no pident_mat is constructed (i.e., pairwise alignment not executed)
         if dplot.pident_mat is None:
             print(f"percent identity matrix not present; skipping the save() operation")
         else:
