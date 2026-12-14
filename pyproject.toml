@@ -10,7 +10,7 @@ readme = ""
 requires-python = ">=3.13"
 dependencies = [
     "matplotlib>=3.10.9",
-    "mjol @ git+https://github.com/haydenji0731/mjol.git@main",
+    "mjol @ git+https://github.com/haydenji0731/mjol.git@c5dea942e19367bf44be7e82ed4abfbc13df1529",
     "numpy>=2.4.6",
     "pandas>=3.0.3",
     "plotly>=6.7.0",
