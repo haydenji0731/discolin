@@ -30,29 +30,40 @@ def is_protein_coding_cds(
     return is_protein_coding
 
 def is_protein_coding_type(
-    gene : gan.GFeature
+    gene : gan.GFeature,
+    biotype_attr : str = 'gene_biotype',
+    fallback_biotype_attr : str = 'gene_type'
 ) -> bool:
     """
     checks if a GFeature instance is a protein coding gene
-    based on whether or not the gene has a CDS record associated with it
+    based on its biotype attribute
     args :
         gene (gan.GFeature) : input gene as GFeature instance
+        biotype_attr (str; default='gene_biotype') : gene attribute holding the biotype (RefSeq / Ensembl style)
+        fallback_biotype_attr (str; default='gene_type') : attribute used when biotype_attr is absent (GENCODE style)
     returns :
         is_protein_coding : True if the input gene is protein coding
     raises :
         None
     """
-    if 'gene_biotype' in gene.attributes:
-        return gene.attributes['gene_biotype'] == "protein_coding"
-    return False
+    biotype = gene.attributes.get(biotype_attr) or gene.attributes.get(fallback_biotype_attr)
+    return biotype == "protein_coding"
 
 def parse_protein_coding_genes(
-    file_path : str
+    file_path : str,
+    id_attr : str = 'ID',
+    fallback_id_attr : str = 'gene_id',
+    biotype_attr : str = 'gene_biotype',
+    fallback_biotype_attr : str = 'gene_type'
 ):
     """
     parses a list of protein coding genes from an annotation file
     args :
         file_path (str) : path to an input gene annotation file
+        id_attr (str; default='ID') : gene attribute used as the gene ID (GFF3 style)
+        fallback_id_attr (str; default='gene_id') : gene attribute used when id_attr is absent (GTF style)
+        biotype_attr (str; default='gene_biotype') : gene attribute holding the biotype (RefSeq / Ensembl style)
+        fallback_biotype_attr (str; default='gene_type') : attribute used when biotype_attr is absent (GENCODE style)
     returns :
         gene_order (list) : list of protein coding genes as tuples
         gan_db (gan.GAn) : gan database instance constructed from the annotation
@@ -64,6 +75,8 @@ def parse_protein_coding_genes(
     if base_name.endswith('.gz'):
         base_name = base_name[:-len('.gz')]
     fmt = base_name.split('.')[-1]
+    if fmt == 'gff3':
+        fmt = 'gff'
     if fmt not in ['gff', 'gtf']:
         raise ValueError(f'invalid annotation file format {fmt}')
     
@@ -74,16 +87,20 @@ def parse_protein_coding_genes(
         )
         gan_db.build_db()
     except Exception as e:
-        raise RuntimeError()
-    
+        raise RuntimeError(f'error parsing annotation file @ {file_path} : {e}') from e
+
+    if fmt == 'gtf':
+        for f in gan_db.features.values():
+            f.attributes.update({k: v.strip('"') for k, v in f.attributes.items()})
+
     gene_order = []
     for uid in gan_db.features:
         f = gan_db.get_feature(
             uid = uid
         )
-        if f.feature_type == "gene" and is_protein_coding_type(f):
+        if f.feature_type == "gene" and is_protein_coding_type(f, biotype_attr, fallback_biotype_attr):
             gene_name = f.attributes['gene_name'] if 'gene_name' in f.attributes else None
-            gene_id = f.attributes['ID'] if 'ID' in f.attributes else None
+            gene_id = f.attributes.get(id_attr) or f.attributes.get(fallback_id_attr)
             
             if not gene_name:
                 print(f"warning : no gene name detected for feature {f}"); continue
@@ -92,6 +109,13 @@ def parse_protein_coding_genes(
                 print(f"warning :  no ID detected for feature {f}"); continue
 
             gene_order.append((gene_id, gene_name, f.chr, f.start, f.end, f.strand, f))
+
+    if not any(f.feature_type == "gene" for f in gan_db.features.values()):
+        raise ValueError(f'no gene records found in {file_path} (annotations without gene records, e.g. UCSC GTFs, are not supported)')
+
+    if not gene_order:
+        raise ValueError(f'no protein coding genes found in {file_path} (check the biotype attribute: {biotype_attr} / {fallback_biotype_attr})')
+
     return gene_order, gan_db
 
 # plotting helper functions

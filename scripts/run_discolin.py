@@ -27,9 +27,9 @@ def load_input(
 def main():
     args = parse()
 
-    if not os.path.exists(args.input) or \
-        not os.path.exists(args.genome):
-        raise FileNotFoundError()
+    missing = [fp for fp in (args.input, args.genome) if not os.path.exists(fp)]
+    if missing:
+        raise FileNotFoundError(f'file(s) not found : {", ".join(missing)}')
 
     os.makedirs(args.out_dir, exist_ok=True)
 
@@ -41,9 +41,9 @@ def main():
         h1_fp = row['h1_filepath']
         print(f"currently processing...\nh0 : {h0_fp}\nh1 : {h1_fp}")
         
-        if not os.path.exists(h0_fp) or \
-            not os.path.exists(h1_fp):
-            raise FileNotFoundError
+        missing = [fp for fp in (h0_fp, h1_fp) if not os.path.exists(fp)]
+        if missing:
+            raise FileNotFoundError(f'annotation file(s) not found : {", ".join(missing)}')
 
         wkdir = os.path.join(args.out_dir, prefix)
         temp_dir = os.path.join(wkdir, 'temp')
