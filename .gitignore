@@ -12,3 +12,4 @@ data/*.fa
 data/*.fa.gz
 *.fxi
 TODOs.md
+regression/tmp
