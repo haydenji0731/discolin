@@ -23,15 +23,15 @@ is removed; a failing test keeps `<results>/<TEST>/` and `<results>/<TEST>.log` 
 
 ## Tests
 
-| Test | Checks | Needs |
+| Test | Checks | Inputs |
 |---|---|---|
 | `PARSE_GFF` | protein-coding genes parsed from the HG002 chr16 maternal and paternal GFF3 files | data in git |
 | `PARSE_GTF` | protein-coding genes parsed from the hg38 chr16 GTF with gene records | data in git |
 | `ADD_GENE_RECORDS` | `scripts/add_gene_records.py` reproduces `data/hg38.ncbiRefSeq.chr16.w_genes.gtf.gz` | data in git |
-| `BREAKS_HG002` | HG002 maternal vs paternal: matches, colinear blocks and breaks before extension | data in git |
-| `BREAKS_HG38_VS_HG002` | hg38 (GTF) vs HG002 maternal (GFF3): gene names match across formats | data in git |
-| `RUN_HG38_SELF` | full `scripts/run_discolin.py` run with the hg38 GTF as both haplotypes (no breaks, no alignment) | `data/hg38.chr16.fa.gz` |
-| `RUN_HG002` | full `scripts/run_discolin.py` run on the HG002 test input, including alignment-based extension | `data/hg002v1.1_chr16.fa.gz` ([Zenodo](../data/README.md)) and `pa-bin` (A*PA2) on `PATH` |
+| `BREAKS_HG002` | HG002 maternal vs paternal | data in git |
+| `BREAKS_HG38_VS_HG002` | hg38 (GTF) vs HG002 maternal (GFF3) | data in git |
+| `RUN_HG38_SELF` | full `scripts/run_discolin.py` run with the hg38 GTF as both haplotypes | data in git & genome fasta from zenodo |
+| `RUN_HG002` | full `scripts/run_discolin.py` run on the HG002 test input | data in git & genome fasta from zenodo & `pa-bin` (A*PA2) on `PATH` |
 
 ## Updating expected values
 
