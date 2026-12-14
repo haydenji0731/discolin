@@ -7,3 +7,7 @@ tools/
 results/
 OLD/
 test/
+scripts/__pycache__/
+data/*.fa
+data/*.fa.gz
+*.fxi

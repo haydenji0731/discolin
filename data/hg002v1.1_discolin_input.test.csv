@@ -1,0 +1,2 @@
+# prefix,h0 (maternal) annotation,h1 (paternal) annotation; paths are relative to the repository root
+chr16,data/hg002v1.1_chr16_MATERNAL.gff.gz,data/hg002v1.1_chr16_PATERNAL.gff.gz

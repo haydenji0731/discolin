@@ -59,7 +59,11 @@ def parse_protein_coding_genes(
     raises :
         ValueError
     """
-    fmt = os.path.basename(file_path).split('.')[-1].lower()
+    # gzip-compressed annotations (e.g., *.gff.gz) are supported; pandas decompresses them on read
+    base_name = os.path.basename(file_path).lower()
+    if base_name.endswith('.gz'):
+        base_name = base_name[:-len('.gz')]
+    fmt = base_name.split('.')[-1]
     if fmt not in ['gff', 'gtf']:
         raise ValueError(f'invalid annotation file format {fmt}')
     
