@@ -569,7 +569,7 @@ wheels = [
 ]
 
 [[package]]
-name = "stung"
+name = "discolin"
 version = "0.0.1"
 source = { editable = "." }
 dependencies = [

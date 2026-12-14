@@ -1,6 +1,6 @@
 src/*.ipynb
-src/stung/__pycache__/*
-src/stung.egg-info/
+src/discolin/__pycache__/*
+src/discolin.egg-info/
 scripts/make_sub_anns.sh
 build/
 tools/

@@ -1,13 +1,13 @@
 import numpy as np
-from stung import bumble
+from discolin import core
 from collections import defaultdict
 import os
 
 def dissect(
     mat : np.ndarray,
     n : int,
-    stung_blck : bumble.Block,
-    end_pts: list[bumble.Point]
+    discolin_blck : core.Block,
+    end_pts: list[core.Point]
 ):
     """
     annotates various genomic rearrangements events including 
@@ -17,16 +17,16 @@ def dissect(
         mat (np.ndarray) : 2d match matrix
         n (int) : dimension
         out_dir (str) : output directory
-        stung_blck (bumble.Block) : a stung (= breakpoint in between colienar blocks) instance
+        discolin_blck (core.Block) : a discolin (= break in colinearity between two consecutive colinear blocks) instance
     returns :
         None
     raises :
         None
     """
-    y_start = stung_blck.start.y
-    y_end = stung_blck.end.y
-    x_start = stung_blck.start.x
-    x_end = stung_blck.end.x
+    y_start = discolin_blck.start.y
+    y_end = discolin_blck.end.y
+    x_start = discolin_blck.start.x
+    x_end = discolin_blck.end.x
 
     # annotate same strand matches
     matches = set() # (x, y) coordinates
@@ -198,7 +198,7 @@ def find_inverse_diagonals(
         min_l : minimum diagonal length to be considered a diagonal match
     returns :
         inv_matches (list(tuple(int, int))) : list of points that comprises inverse diagonal matches
-        inv_diag_blocks (list(bumble.Block)) : list of inverse diagonal blocks
+        inv_diag_blocks (list(core.Block)) : list of inverse diagonal blocks
     raises :
         None
     """
@@ -226,9 +226,9 @@ def find_inverse_diagonals(
                 for k in range(l):
                     inv_matches.append((j + k, i - k, k == 0, l))
                     diag_mat[i - k][j + k] = 0
-                # inv_diag_blocks.append(bumble.Block(
-                #     start = bumble.Point(x = j, y = i),
-                #     end = bumble.Point(x = j + l, y = i - l)
+                # inv_diag_blocks.append(core.Block(
+                #     start = core.Point(x = j, y = i),
+                #     end = core.Point(x = j + l, y = i - l)
                 # ))
 
     return inv_matches

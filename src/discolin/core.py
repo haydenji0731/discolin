@@ -1,5 +1,5 @@
 import pyfastx
-import stung.utils as utl
+import discolin.utils as utl
 import os
 import numpy as np
 import subprocess
@@ -127,9 +127,9 @@ class Gene:
     ):
         return f'{self.name}\t{self.chr}\t{self.start}\t{self.end}\t{self.strand}'
 
-class Bumble:
+class Dotplot:
     """
-    A class representing the initial parameters for a stung analysis
+    A class representing the initial parameters for a discolin analysis
     """
     def __init__(
         self,
@@ -142,13 +142,13 @@ class Bumble:
         pad_len : int = 10
     ):
         """
-        initializes a Bumble instance
+        initializes a Dotplot instance
         args :
             self
             genome_fp (str) : genome FASTA file path
             ann_fps (list(str)) : list of file paths for gene annotation files (must be either gff/gtf formatted)
             temp_dir (str) : path to which intermediate files are saved
-            out_dir (str) : output directory where global results (i.e., not specific to a breakpoint)
+            out_dir (str) : output directory where global results (i.e., not specific to a colinearity break)
             min_pident (float; default = 90.0) : minimum percent identity to be considered a match
             min_diag_len (int; default = 10) : minimum diagonal length to be considered a colinear block
             pad_len (int; default = 10) : extra number of genes to analyze during colinear block refinement
@@ -247,7 +247,7 @@ class Bumble:
         self,
         mat : np.ndarray,
         n : int,
-        stung : tuple[Point, Point],
+        discolin : tuple[Point, Point],
         bp_i : int
     ):
         """
@@ -256,8 +256,8 @@ class Bumble:
         args :
             mat (np.ndarray) : 2d match matrix
             n (int) : length of mat
-            stung (tuple(Point, Point)) : a stung region defined by two points; left-closed, right-open (=lcro)
-            bp_i (int) : breakpoint index
+            discolin (tuple(Point, Point)) : a discolin region defined by two points; left-closed, right-open (=lcro)
+            bp_i (int) : colinearity break index
             fig_size (tuple(int, int)) : plot figure size
         returns :
             xlim (tuple(int, int)) : x axis limits (left and right); lcro
@@ -270,7 +270,7 @@ class Bumble:
         if self.pident_mat is None:
             self.pident_mat= np.zeros((n, n), dtype=float)
 
-        start, end = stung
+        start, end = discolin
 
         xlim = (start.x - self.pad_len, end.x + self.pad_len)
         ylim = (start.y - self.pad_len, end.y + self.pad_len)

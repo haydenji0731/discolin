@@ -10,7 +10,7 @@ contact : hji20@jh.edu
 
 import argparse
 import os
-from stung import utils
+from discolin import utils
 import pyfastx
 import subprocess
 

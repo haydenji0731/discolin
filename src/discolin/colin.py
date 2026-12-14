@@ -1,6 +1,6 @@
 import numpy as np
-from stung import bumble
-from stung import hive
+from discolin import core
+from discolin import events
 import os
 import copy
 
@@ -37,7 +37,7 @@ def find_colinear_blocks(
     n : int,
     min_dlen : int,
     verbose : bool = False
-) -> list[bumble.Block]:
+) -> list[core.Block]:
     """
     finds colinear blocks using diagonal match length matrix
     only blocks with diagonal lenght > min_dlen are returned
@@ -47,7 +47,7 @@ def find_colinear_blocks(
         min_dlen (int) : minimum diagonal length to qualify as a colinear block
         verbose (bool) : print informative messages
     returns :
-        blcks (list(bumbl.Block)) : list of colinear blocks
+        blcks (list(core.Block)) : list of colinear blocks
     raises :
         None
     """
@@ -62,17 +62,17 @@ def find_colinear_blocks(
             while x < n and y < n:
                 if mlen_mat[y][x] > 0:
                     if not start:
-                        start = bumble.Point(x = x, y = y)
+                        start = core.Point(x = x, y = y)
                     mlen_mat[y][x] = 0
                     dlen += 1
                 else:
                     if start and dlen > 1:
-                        end = bumble.Point(x = x, y = y)
+                        end = core.Point(x = x, y = y)
                     break
                 x += 1
                 y += 1
             if start and not end and dlen > 1:
-                end = bumble.Point(x = x, y = y)
+                end = core.Point(x = x, y = y)
             
             if not start or not end:
                 continue
@@ -81,7 +81,7 @@ def find_colinear_blocks(
                 continue
 
             blcks.append(
-                bumble.Block(
+                core.Block(
                     start = start, 
                     end = end)
             )
@@ -91,16 +91,16 @@ def find_colinear_blocks(
     return blcks
 
 def collapse_blocks(
-    blocks = list[bumble.Block]
-) -> tuple[bool, list[bumble.Block]]:
+    blocks = list[core.Block]
+) -> tuple[bool, list[core.Block]]:
     """
     collapses neighboring blocks if two blocks' area of intersection cover
     at least 50% of one of them
     args :
-        blocks (list(bumble.Block)) : input list of colinear blocks to collapse
+        blocks (list(core.Block)) : input list of colinear blocks to collapse
     returns :
         ctr (int) : number of blocks post-collapse
-        collapsed (list(bumble)) : processed list of colinear blocks post-collapse
+        collapsed (list(core.Block)) : processed list of colinear blocks post-collapse
     raises :
         None
     """
@@ -116,11 +116,11 @@ def collapse_blocks(
         b = blocks[i]
         if used[i]:
             continue
-        if bumble.do_connect_greedy(anchor, b):
+        if core.do_connect_greedy(anchor, b):
             ctr += 1
-            anchor = bumble.Block(
+            anchor = core.Block(
                 anchor.start, 
-                bumble.Point(
+                core.Point(
                     x = max(anchor.end.x, b.end.x),
                     y = max(anchor.end.y, b.end.y)
                 )
@@ -131,23 +131,23 @@ def collapse_blocks(
         
     return ctr, collapsed
             
-def get_stungs(
-    colin_blocks : list[bumble.Block],
+def get_discolins(
+    colin_blocks : list[core.Block],
     verbose : bool = False
-) -> list[tuple[bumble.Point, bumble.Point]]:
+) -> list[tuple[core.Point, core.Point]]:
     """
-    get stungs given a sorted list of colinear blocks
-    a stung is the region in between two consecutive colinear blocks
-    a stung is represented a tuple of bumble.Point objects
+    get discolins given a sorted list of colinear blocks
+    a discolin is the region in between two consecutive colinear blocks
+    a discolin is represented a tuple of core.Point objects
     args :
-        colin_blocks (list(bumble.Block)) : input sorted list of colinear blocks
+        colin_blocks (list(core.Block)) : input sorted list of colinear blocks
         verbose (bool; default=False) : print informative messages
     returns :
-        stungs (list(tuple(bumble.Point, bumble.Point))) : list of stungs whose coordinates are lcro
+        discolins (list(tuple(core.Point, core.Point))) : list of discolins whose coordinates are lcro
     raises :
         None
     """
-    stungs = []
+    discolins = []
     for i in range(0, len(colin_blocks) - 1, 1):
 
         curr_blck = colin_blocks[i]
@@ -158,44 +158,44 @@ def get_stungs(
         yst = curr_blck.end.y # inclusive
         yen = next_blck.start.y # exclusive
         
-        stungs.append((
-            bumble.Point(
+        discolins.append((
+            core.Point(
                 x = xst,
                 y = yst
             ),
-            bumble.Point(
+            core.Point(
                 x = xen,
                 y = yen
             )
         ))
     if verbose:
-        print(f'{len(stungs)} (st)ructurally (un)stable (g)enomic regions detected')
+        print(f'{len(discolins)} colinearity breaks detected')
     
-    return stungs
+    return discolins
 
-def buzz(
-    bmbl : bumble.Bumble,
+def run(
+    dplot : core.Dotplot,
     mat : np.ndarray,
     n : int,
     out_dir : str,
-    hive_pad : int = 15,
+    event_pad : int = 15,
     verbose : bool = False
 ):
     """
-    give a Bumble instance and a match matrix,
-    compute colinear blocks and stungs before and after colinear block extensions
+    give a Dotplot instance and a match matrix,
+    compute colinear blocks and discolins before and after colinear block extensions
     based on pairwise sequence alignments
-    genomic events in each stung are concurrently annotated and saved (see hive module for more info)
+    genomic events in each discolin are concurrently annotated and saved (see events module for more info)
     args :
-        bmbl (bumble.Bumble) : a Bumble instance storing initial settings for a stung analysis
+        dplot (core.Dotplot) : a Dotplot instance storing initial settings for a discolin analysis
         mat (np.ndarray) : 2d match matrix
         n (int) : match matrix length
         out_dir (str) : output directory
         verbose (bool; default=False) : print informative messages
     returns :
         init_mat (np.ndarray) : safe copy of the input match matrix
-        stungs (list(tuple(bumble.Point, bumble.Point))) : list of stungs as tuples
-        stung_blcks (list(bumble.Block)) : list of stungs as bumble.Block instances
+        discolins (list(tuple(core.Point, core.Point))) : list of discolins as tuples
+        discolin_blcks (list(core.Block)) : list of discolins as core.Block instances
     raises :
         ValueError
     """
@@ -209,7 +209,7 @@ def buzz(
     colin_blocks = find_colinear_blocks(
         mlen_mat = diag_mlen_mat.copy(),
         n = n,
-        min_dlen = bmbl.min_dlen,
+        min_dlen = dplot.min_dlen,
         verbose = verbose
     )
 
@@ -220,44 +220,44 @@ def buzz(
     if verbose:
         print(f'{n_collapsed} blocks were collapsed')
 
-    bumble.write_blocks2file(colin_blocks, os.path.join(out_dir, 'pre_colin_blcks.tsv'))
+    core.write_blocks2file(colin_blocks, os.path.join(out_dir, 'pre_colin_blcks.tsv'))
 
-    stungs = get_stungs(
+    discolins = get_discolins(
         colin_blocks = colin_blocks,
         verbose = verbose
     )
 
-    stung_blcks = []
+    discolin_blcks = []
 
     # perform pairwise nucleotide sequence alignments
     if verbose:
-        print("executing pairwise alignments around stungs...")
+        print("executing pairwise alignments around discolins...")
 
-    for i, stung in enumerate(stungs):
+    for i, discolin in enumerate(discolins):
         
-        xlim, ylim, wkdir = bmbl.extend_colinear_blocks(
+        xlim, ylim, wkdir = dplot.extend_colinear_blocks(
             mat = mat,
             n = n,
-            stung = stung,
+            discolin = discolin,
             bp_i = i
         )
-        stung_blck = bumble.Block(
-            start = bumble.Point(
+        discolin_blck = core.Block(
+            start = core.Point(
                 x = xlim[0],
                 y = ylim[0]
             ),
-            end = bumble.Point(
+            end = core.Point(
                 x = xlim[1],
                 y = ylim[1]
             )
         )
-        stung_blcks.append(stung_blck)
+        discolin_blcks.append(discolin_blck)
 
     # update colin_blocks
     diag_mlen_mat_2 = compute_mlen(mat = mat, n = n)
     colin_blocks_2 = find_colinear_blocks(
         mlen_mat = diag_mlen_mat_2.copy(),
-        min_dlen = bmbl.min_dlen,
+        min_dlen = dplot.min_dlen,
         n = n,
         verbose = verbose
     )
@@ -267,9 +267,9 @@ def buzz(
     if verbose:
         print(f'{n_collapsed_2} blocks were collapsed (post-alignment)')
 
-    bumble.write_blocks2file(colin_blocks_2, os.path.join(out_dir, 'post_colin_blcks.tsv'))
+    core.write_blocks2file(colin_blocks_2, os.path.join(out_dir, 'post_colin_blcks.tsv'))
 
-    stungs_2 = get_stungs(
+    discolins_2 = get_discolins(
         colin_blocks = colin_blocks_2,
         verbose = verbose
     )
@@ -303,20 +303,20 @@ def buzz(
 
     glob_col_anns = None
     glob_row_anns = None
-    for i, stung in enumerate(stungs_2):
-        ptA = bumble.Point(x = stung[0].x - 1, y = stung[0].y - 1)
-        ptB = stung[1]
+    for i, discolin in enumerate(discolins_2):
+        ptA = core.Point(x = discolin[0].x - 1, y = discolin[0].y - 1)
+        ptB = discolin[1]
         sx = min(ptA.x, ptB.x)
         ex = max(ptA.x, ptB.x)
         sy = min(ptA.y, ptB.y)
         ey = max(ptA.y, ptB.y)
-        stung_blck = bumble.Block(
-            start = bumble.Point(x = sx - hive_pad, y = sy - hive_pad),
-            end = bumble.Point(x = ex + hive_pad, y = ey + hive_pad)
+        discolin_blck = core.Block(
+            start = core.Point(x = sx - event_pad, y = sy - event_pad),
+            end = core.Point(x = ex + event_pad, y = ey + event_pad)
         )
         end_pts = [ptA, ptB]
-        curr_row_anns, curr_col_anns = hive.dissect(
-            mat = mat, n = n, stung_blck = stung_blck, end_pts = end_pts
+        curr_row_anns, curr_col_anns = events.dissect(
+            mat = mat, n = n, discolin_blck = discolin_blck, end_pts = end_pts
         )
         if glob_col_anns is None:
             glob_col_anns = curr_col_anns
@@ -332,11 +332,11 @@ def buzz(
         glob_row_anns = [[] for _ in range(n)]
     if glob_col_anns is None:
         glob_col_anns = [[] for _ in range(n)]
-    _, _ = hive.write_ann2file(
+    _, _ = events.write_ann2file(
         out_dir = out_dir,
         n = n,
         row_anns = glob_row_anns,
         col_anns = glob_col_anns
     )
 
-    return init_mat, stungs, stung_blcks
+    return init_mat, discolins, discolin_blcks

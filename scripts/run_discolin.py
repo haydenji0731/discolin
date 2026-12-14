@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 
-from stung import bumble, stung, utils
+from discolin import core, colin, utils
 import argparse
 import os
 import pandas as pd
@@ -48,7 +48,7 @@ def main():
         wkdir = os.path.join(args.out_dir, prefix)
         temp_dir = os.path.join(wkdir, 'temp')
         
-        bmbl = bumble.Bumble(
+        dplot = core.Dotplot(
             genome_fp = args.genome,
             ann_fps = [
                 h0_fp,
@@ -57,24 +57,24 @@ def main():
             temp_dir = temp_dir,
             out_dir = wkdir
         )
-        mat, n = bmbl.build_2d_matrix()
+        mat, n = dplot.build_2d_matrix()
     
         utils.save_2d_matrix(mat, os.path.join(wkdir, 'mmat.pre.tsv'))
 
         utils.plot_2d_matrix(
             mat = mat,
             pident_mat = None,
-            x_gene_order = bmbl.x_gene_order,
-            y_gene_order=bmbl.y_gene_order,
+            x_gene_order = dplot.x_gene_order,
+            y_gene_order=dplot.y_gene_order,
             n = n,
             is_interactive=False,
             save=True,
             out_file_path = os.path.join(wkdir, 'full.pre.png')
         )
 
-        _, _, _ = stung.buzz(
+        _, _, _ = colin.run(
             mat = mat,
-            bmbl = bmbl,
+            dplot = dplot,
             n = n,
             out_dir = wkdir,
             verbose = True
@@ -85,19 +85,19 @@ def main():
         utils.plot_2d_matrix(
             mat = mat,
             pident_mat = None,
-            x_gene_order = bmbl.x_gene_order,
-            y_gene_order=bmbl.y_gene_order,
+            x_gene_order = dplot.x_gene_order,
+            y_gene_order=dplot.y_gene_order,
             n = n,
             is_interactive=False,
             save=True,
             out_file_path = os.path.join(wkdir, 'full.post.png')
         )
 
-        # NOTE: if not stung is detected in the first place, no pident_mat is constructed (i.e., pairwise alignment not executed)
-        if bmbl.pident_mat is None:
+        # NOTE: if not discolin is detected in the first place, no pident_mat is constructed (i.e., pairwise alignment not executed)
+        if dplot.pident_mat is None:
             print(f"percent identity matrix not present; skipping the save() operation")
         else:
-            utils.save_2d_matrix(bmbl.pident_mat, os.path.join(wkdir, 'pident.tsv'))
+            utils.save_2d_matrix(dplot.pident_mat, os.path.join(wkdir, 'pident.tsv'))
 
 if __name__ == "__main__":
     main()
