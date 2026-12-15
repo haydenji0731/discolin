@@ -13,7 +13,15 @@
 
 ## Installation
 
-Requires Python ≥ 3.13.
+### Requirements
+
+- Python ≥ 3.13
+- **[A\*PA2](https://github.com/RagnarGrootKoerkamp/astar-pairwise-aligner) (required).** `discolin`
+  aligns gene sequences around every colinearity break with A\*PA2's command-line aligner, `pa-bin`,
+  which must be on your `PATH`. It is not a Python package, so `pip` and `uv` do not install it;
+  install it separately as described below.
+
+### discolin
 
 ```bash
 git clone https://github.com/haydenji0731/discolin.git
@@ -24,12 +32,14 @@ uv sync                 # or: pip install .
 `uv sync` installs the exact dependency versions in `uv.lock`, including the annotation parser
 [mjol](https://github.com/haydenji0731/mjol) (pinned to a commit in `pyproject.toml`).
 
-The extension step needs the A\*PA2 command-line aligner, `pa-bin`, on your `PATH`. A\*PA2 has no
-releases; `discolin` was developed and tested with commit `156079a`:
+### A\*PA2 (`pa-bin`)
+
+A\*PA2 has no releases; `discolin` was developed and tested with commit `156079a`:
 
 ```bash
 cargo install --git https://github.com/RagnarGrootKoerkamp/astar-pairwise-aligner \
     --rev 156079a7b082802bbd224bfa9c2fc0f3ac301f2e pa-bin
+pa-bin --help           # check that it is on your PATH
 ```
 
 A\*PA2 builds with a nightly Rust toolchain (`rustc 1.94.0-nightly`, 2025-12-31, was used); newer
@@ -65,16 +75,63 @@ chr16,data/hg002v1.1_chr16_MATERNAL.gff.gz,data/hg002v1.1_chr16_PATERNAL.gff.gz
 
 ## Usage
 
+`discolin` is a Python library. Its functions carry out each step of the gene-order comparison,
+from building the match matrix to annotating events around colinearity breaks, and together they
+form a pipeline. Many steps have parameters that can be tuned, so it is worth reviewing them for
+your data.
+
+`scripts/run_discolin.py` chains all steps into the full pipeline, run from start to finish.
+
+### Pipeline (`run_discolin.py`)
+
 ```bash
 python scripts/run_discolin.py -i input.csv -g genome.fa.gz -o out
 ```
 
-Results for each line of the input table are written to `out/<prefix>/`. For step-by-step use from
-Python, including interactive dot plots, see [`notebooks/demo.ipynb`](notebooks/demo.ipynb). The
-thresholds above are defaults of `discolin.core.Dotplot` (`min_pident=90.0`, `min_diag_len=10`,
-`pad_len=10`) and `discolin.colin.run` (`event_pad=15`).
+Results for each line of the input table are written to `out/<prefix>/` (see [Output](#output)).
+The thresholds described above can be changed with optional flags, named after the library
+parameters they set (`--min-pident` sets `min_pident`, and so on):
 
-To try it on the bundled HG002 v1.1 chr16 test data, see [`data/README.md`](data/README.md).
+| Flag | Sets | Default | Meaning |
+|---|---|---|---|
+| `--min-pident` | `core.Dotplot` | `90.0` | percent identity a gene pair must exceed to be added as a match after alignment |
+| `--min-diag-len` | `core.Dotplot` | `10` | minimum number of consecutive colinear matches to form a colinear block |
+| `--pad-len` | `core.Dotplot` | `10` | genes on each side of a break whose pairs are aligned |
+| `--event-pad` | `colin.run` | `15` | genes on each side of a break annotated with events |
+
+See `python scripts/run_discolin.py --help` for all options.
+
+### Library
+
+These are the main steps of gene-based colinearity break detection, in the order `discolin`
+performs them. From Python, you can stop after any step, change its parameters, and save or plot
+only what you need:
+
+| Step | Function | Result |
+|---|---|---|
+| Gene order parsing and match matrix construction | `core.Dotplot(...)`, then `dplot.build_2d_matrix()` | the match matrix and its size; gene orders in `dplot.x_gene_order` (h0) and `dplot.y_gene_order` (h1), also written to `h0_gene_order.csv` and `h1_gene_order.csv` |
+| Colinear block and break detection | `colin.compute_mlen`, `colin.find_colinear_blocks`, `colin.collapse_blocks`, `colin.get_discolins`, called in that order | blocks and breaks from the name-based matches alone (before extension) |
+| Block extension and event annotation | `colin.run(dplot, mat, n, out_dir)` | runs block and break detection itself, extends blocks by alignment around each break, then detects blocks and breaks again and annotates events; writes blocks, events and per-break dot plots to `out_dir`, updates the match matrix in place and, if breaks were found, fills `dplot.pident_mat` |
+| Saving and plotting (optional) | `utils.save_2d_matrix`, `utils.plot_2d_matrix` | matrices as TSV; dot plots, interactive or static, of the whole matrix or a region |
+
+```python
+from discolin import core, utils, colin
+
+dplot = core.Dotplot(
+    genome_fp = "genome.fa.gz",
+    ann_fps = ["h0.gff.gz", "h1.gff.gz"],
+    temp_dir = "out/temp",
+    out_dir = "out",
+    min_pident = 95.0                       # any threshold can be changed here
+)
+mat, n = dplot.build_2d_matrix()
+utils.plot_2d_matrix(mat = mat, pident_mat = None, x_gene_order = dplot.x_gene_order,
+                     y_gene_order = dplot.y_gene_order, n = n)   # interactive dot plot
+colin.run(dplot = dplot, mat = mat, n = n, out_dir = "out")
+```
+
+[`notebooks/demo.ipynb`](notebooks/demo.ipynb) walks through these steps on the bundled test data,
+with interactive dot plots. To get the test data, see [`data/README.md`](data/README.md).
 
 ## Output
 
