@@ -165,9 +165,9 @@ A regression suite checks results on the test data after code changes; see
 
 ## Citation
 
-If you use `discolin`, please cite:
+If you use `discolin`, please cite the paper:
 
-> *Manuscript in preparation.* Software: discolin vX.Y.Z, doi:[10.5281/zenodo.XXXXXXX](https://doi.org/10.5281/zenodo.XXXXXXX)
+> *Paper in preparation.*
 
 Please also cite [A\*PA2](https://github.com/RagnarGrootKoerkamp/astar-pairwise-aligner), used for the alignment step.
 
