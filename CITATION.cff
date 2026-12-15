@@ -11,6 +11,8 @@ authors:
     given-names: HJ
     email: hji20@jh.edu
 version: 0.1.0
+date-released: 2026-12-15
+doi: 10.5281/zenodo.25257209
 license: GPL-3.0-only
 repository-code: "https://github.com/haydenji0731/discolin"
 keywords:
