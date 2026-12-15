@@ -8,7 +8,7 @@ usage :
     summarize.py breaks <h0> <h1> <out_dir>      matches, colinear blocks and colinearity breaks before
                                                  alignment-based extension (no genome or alignment needed)
     summarize.py run <out_dir>                   blocks before/after extension, and checksums of the
-                                                 matrices written by scripts/run_discolin.py
+                                                 matrices and event annotations written by scripts/run_discolin.py
 """
 
 import copy
@@ -57,7 +57,11 @@ def run(out_dir : str):
     post = count_lines(os.path.join(out_dir, 'post_colin_blcks.tsv'))
     pident_fp = os.path.join(out_dir, 'pident.tsv')
     pident = md5(pident_fp) if os.path.exists(pident_fp) else 'none'
-    print(f'blocks_pre={pre} blocks_post={post} mmat_post={md5(os.path.join(out_dir, "mmat.post.tsv"))} pident={pident}')
+    ev = hashlib.md5()
+    for f in ('row_events.ann', 'col_events.ann'):
+        with open(os.path.join(out_dir, f), 'rb') as fh:
+            ev.update(fh.read())
+    print(f'blocks_pre={pre} blocks_post={post} mmat_post={md5(os.path.join(out_dir, "mmat.post.tsv"))} pident={pident} events={ev.hexdigest()[:12]}')
 
 if __name__ == '__main__':
     commands = {'genes' : (genes, 1), 'breaks' : (breaks, 3), 'run' : (run, 1)}
