@@ -2,6 +2,7 @@ import pyfastx
 import discolin.utils as utl
 import os
 import numpy as np
+import shutil
 import subprocess
 
 class Point:
@@ -56,6 +57,22 @@ class Block:
         self
     ):
         return f'{str(self.start)}\t{str(self.end)}'
+
+def check_pa_bin():
+    """
+    checks that pa-bin, the A*PA2 command-line aligner used to extend colinear blocks, is on PATH
+    args :
+        None
+    returns :
+        None
+    raises :
+        FileNotFoundError
+    """
+    if shutil.which('pa-bin') is None:
+        raise FileNotFoundError(
+            'pa-bin (A*PA2) not found on PATH; discolin requires it to align genes around colinearity breaks '
+            '(see the README for installation)'
+        )
 
 ### helper functions on Block instances
 
@@ -155,8 +172,10 @@ class Dotplot:
         returns :
             None
         raises :
-            None
+            FileNotFoundError, RuntimeError, ValueError
         """
+        check_pa_bin()
+
         try:
             self.genome = pyfastx.Fasta(genome_fp)
         except Exception as e:

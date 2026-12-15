@@ -169,12 +169,12 @@ def write_ann2file(
     row_file_path = os.path.join(out_dir, 'row_events.ann')
     with open(row_file_path, 'w') as fh:
         for i in range(n):
-            fh.write(f'{i}\t{";".join(row_anns[i])}\n')
+            fh.write(f'{i}\t{";".join(sorted(row_anns[i]))}\n') # sorted for deterministic output
     
     col_file_path = os.path.join(out_dir, 'col_events.ann')
     with open(col_file_path, 'w') as fh:
         for i in range(n):
-            fh.write(f'{i}\t{";".join(col_anns[i])}\n')
+            fh.write(f'{i}\t{";".join(sorted(col_anns[i]))}\n') # sorted for deterministic output
     return row_file_path, col_file_path
 
 def find_inverse_diagonals(
