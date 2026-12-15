@@ -24,7 +24,7 @@ def compute_mlen(
             mlen = 0
             y, x = i, j
             while x < n and y < n:
-                if mat[y][x] != 1: # TODO : is this correct?
+                if mat[y][x] != 1:
                     break
                 mlen += 1
                 x += 1

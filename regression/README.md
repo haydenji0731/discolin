@@ -30,8 +30,11 @@ is removed; a failing test keeps `<results>/<TEST>/` and `<results>/<TEST>.log` 
 | `ADD_GENE_RECORDS` | `scripts/add_gene_records.py` reproduces `data/hg38.ncbiRefSeq.chr16.w_genes.gtf.gz` | data in git |
 | `BREAKS_HG002` | HG002 maternal vs paternal | data in git |
 | `BREAKS_HG38_VS_HG002` | hg38 (GTF) vs HG002 maternal (GFF3) | data in git |
-| `RUN_HG38_SELF` | full `scripts/run_discolin.py` run with the hg38 GTF as both haplotypes (blocks, match matrix, event annotations) | data in git & genome fasta from zenodo |
-| `RUN_HG002` | full `scripts/run_discolin.py` run on the HG002 test input (blocks, match matrix, percent identities, event annotations) | data in git & genome fasta from zenodo & `pa-bin` (A*PA2) on `PATH` |
+| `RUN_HG38_SELF` | full `scripts/run_discolin.py` run with the hg38 GTF as both haplotypes (blocks, match matrix, event annotations) | data in git & hg38 chr16 FASTA from UCSC |
+| `RUN_HG002` | full `scripts/run_discolin.py` run on the HG002 test input (blocks, match matrix, percent identities, event annotations) | data in git & HG002 chr16 FASTA from Zenodo & `pa-bin` (A*PA2) on `PATH` |
+
+The two genome FASTA files are not in git; see [`data/README.md`](../data/README.md) for how to
+download them. Without them, skip the two `RUN_*` tests (`SKIP=RUN_HG002,RUN_HG38_SELF`).
 
 ## Updating expected values
 

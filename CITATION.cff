@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use discolin, please cite it as below."
+title: discolin
+abstract: >-
+  A Python library for detecting breaks in colinearity between the two
+  haplotypes of a haplotype-resolved genome assembly, based on the order of
+  protein-coding genes.
+type: software
+authors:
+  - family-names: Ji
+    given-names: HJ
+    email: hji20@jh.edu
+version: 0.1.0
+license: GPL-3.0-only
+repository-code: "https://github.com/haydenji0731/discolin"
+keywords:
+  - genome assembly
+  - haplotype
+  - colinearity
+  - gene order
+references:
+  - type: data
+    title: "Analysis code, data and results for the discolin paper"
+    authors:
+      - family-names: Ji
+        given-names: HJ
+    doi: 10.5281/zenodo.25256378
+    repository: "https://doi.org/10.5281/zenodo.25256378"

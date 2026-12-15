@@ -169,6 +169,9 @@ If you use `discolin`, please cite the paper:
 
 > *Paper in preparation.*
 
+The analysis for the paper, with its data and results, is archived on Zenodo:
+[doi:10.5281/zenodo.25256378](https://doi.org/10.5281/zenodo.25256378).
+
 Please also cite [A\*PA2](https://github.com/RagnarGrootKoerkamp/astar-pairwise-aligner), used for the alignment step.
 
 ## License

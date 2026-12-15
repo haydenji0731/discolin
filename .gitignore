@@ -11,7 +11,6 @@ scripts/__pycache__/
 data/*.fa
 data/*.fa.gz
 *.fxi
-TODOs.md
 regression/tmp
 notebooks/demo_out/
 notebooks/*completed.ipynb
